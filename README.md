@@ -333,6 +333,7 @@ verifyWebhookSignature(secret, header, rawBody); // tolérance de 300 s par déf
 | `packages/db` | Schéma PostgreSQL (Drizzle), migrations appliquées au démarrage de l'API, chiffrement des secrets |
 | `simulators/` | Simulateurs livrés avec la plateforme, importés dans le catalogue au démarrage |
 | `infra/Caddyfile` | HTTPS automatique et routage des domaines |
+| `infra/nginx/` | Configuration nginx pour le déploiement derrière un nginx existant (mode B) |
 | `scripts/` | Contrôle des licences et génération de `LICENSES.md`, sauvegarde, récepteur de webhooks pour le développement |
 
 ```text
@@ -351,6 +352,21 @@ verifyWebhookSignature(secret, header, rawBody); // tolérance de 300 s par déf
 Tout tourne avec Docker Compose sur un serveur cloud **Systalink Datacloud** (région Madrid). PostgreSQL et Valkey ne sont jamais exposés sur Internet.
 
 Chaque push sur `main` lance la CI : installation, build, tests, contrôle des licences et de `LICENSES.md`, puis déploiement sur le serveur par SSH. Le fichier `.env` du serveur est créé à la main et n'est jamais commité.
+
+## Déploiement
+
+Deux modes, avec les mêmes images et le même `.env` :
+
+- **Mode A, Caddy (par défaut).** `docker compose up -d --build`. Caddy publie les ports 80 et 443, obtient les certificats HTTPS et route les domaines (`infra/Caddyfile`). Rien d'autre à installer.
+- **Mode B, derrière un nginx existant.** Pour un serveur où un nginx installé sur l'hôte termine déjà le HTTPS (certbot). Ajoutez dans le `.env` :
+
+  ```bash
+  COMPOSE_FILE=docker-compose.yml:docker-compose.nginx.yml
+  ```
+
+  puis `docker compose up -d --build`. L'override [`docker-compose.nginx.yml`](docker-compose.nginx.yml) ne démarre pas Caddy et publie web, api et engine uniquement sur `127.0.0.1` (ports 8100, 8101 et 8102). La configuration nginx et les commandes certbot sont dans [`infra/nginx/`](infra/nginx/README.md).
+
+Dans les deux modes, un seul proxy se trouve devant l'API : elle lit l'IP réelle du client dans `X-Forwarded-For` (quotas de l'assistant IA). PostgreSQL et Valkey ne sont jamais publiés.
 
 ---
 

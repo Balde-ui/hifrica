@@ -10,7 +10,7 @@ import { registerSse } from "./sse.js";
 import { registerValkey } from "./valkey.js";
 import { registerWebhookDeliveryRoutes } from "./webhooks.js";
 
-// trustProxy : on ne fait confiance qu'au premier saut (Caddy) ; req.ip est alors l'IP du client lue dans X-Forwarded-For.
+// trustProxy : on ne fait confiance qu'au premier saut (Caddy ou nginx) ; req.ip est alors l'IP du client lue dans X-Forwarded-For.
 const app = Fastify({ logger: true, bodyLimit: 128 * 1024, trustProxy: (_address, hop) => hop === 0 });
 
 app.register(aiRoutes);

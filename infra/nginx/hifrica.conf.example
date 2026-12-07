@@ -1,0 +1,57 @@
+# Hifrica derrière nginx (mode B, avec docker-compose.nginx.yml). À copier dans /etc/nginx/sites-available/.
+# HTTP seulement : certbot --nginx ajoute ensuite le 443 et la redirection HTTP → HTTPS (voir README.md).
+# Ports locaux publiés par docker-compose.nginx.yml : web 8100, api 8101, engine 8102.
+
+# Domaine racine : redirection vers l'interface.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name hifrica.site www.hifrica.site;
+
+    return 301 https://app.hifrica.site$request_uri;
+}
+
+# Interface et API de la plateforme.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name app.hifrica.site;
+
+    # L'API limite les corps à 128 Ko (bodyLimit, apps/api/src/index.ts). nginx laisse un peu de marge
+    # pour que ce soit l'API qui réponde au-delà, avec son erreur JSON 413, et bloque les corps plus gros.
+    client_max_body_size 256k;
+
+    # Flux temps réel (SSE, apps/api/src/sse.ts) : seule route en streaming. Sans tampon, et ouvert longtemps.
+    location ~ ^/api/projects/[^/]+/stream$ {
+        include snippets/hifrica-proxy.conf;
+        proxy_pass http://127.0.0.1:8101;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+
+    location /api/ {
+        include snippets/hifrica-proxy.conf;
+        proxy_pass http://127.0.0.1:8101;
+    }
+
+    location / {
+        include snippets/hifrica-proxy.conf;
+        proxy_pass http://127.0.0.1:8100;
+    }
+}
+
+# Moteur de simulation (appels des applications des développeurs).
+server {
+    listen 80;
+    listen [::]:80;
+    server_name sim.hifrica.site;
+
+    # Le moteur limite les corps à 64 Ko (bodyLimit, apps/engine/src/app.ts) : même marge que ci-dessus.
+    client_max_body_size 128k;
+
+    location / {
+        include snippets/hifrica-proxy.conf;
+        proxy_pass http://127.0.0.1:8102;
+    }
+}
