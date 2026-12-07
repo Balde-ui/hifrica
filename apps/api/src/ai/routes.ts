@@ -115,7 +115,7 @@ export const aiRoutes: FastifyPluginAsync<AiRoutesOptions> = async (app, opts) =
       return reply.code(503).send({ error: "ai_unavailable" });
     }
 
-    // req.ip tient compte de X-Forwarded-For grâce à trustProxy (Caddy est devant l'API).
+    // req.ip tient compte de X-Forwarded-For grâce à trustProxy (Caddy ou nginx est devant l'API, un seul saut).
     const q = await quota.consume(req.ip, userId);
     if (!q.ok) {
       req.log.info({ userId, status: 429, error: q.error }, "génération IA : quota dépassé");

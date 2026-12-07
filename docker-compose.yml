@@ -1,4 +1,5 @@
-# Seul Caddy publie des ports (80/443). La base et Valkey ne sont jamais exposés : Docker contourne ufw.
+# Mode A (par défaut) : seul Caddy publie des ports (80/443). La base et Valkey ne sont jamais exposés : Docker contourne ufw.
+# Mode B, derrière un nginx existant : voir docker-compose.nginx.yml (Caddy arrêté, ports sur 127.0.0.1 seulement).
 services:
   caddy:
     image: caddy:2

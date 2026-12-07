@@ -1,0 +1,28 @@
+# Mode B : Hifrica derrière un nginx déjà installé sur l'hôte, qui termine le HTTPS (certbot).
+#
+# Utilisation : dans le .env du serveur (à côté de docker-compose.yml), ajouter
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.nginx.yml
+# puis lancer docker compose comme d'habitude (docker compose up -d --build).
+#
+# - Caddy passe dans le profil "caddy" : il ne démarre plus, les ports 80 et 443 restent à nginx.
+# - web, api et engine sont publiés UNIQUEMENT sur la boucle locale (127.0.0.1) : nginx les joint,
+#   Internet non. docker-compose.yml ne leur publie aucun port, la fusion des listes "ports" n'ajoute
+#   donc rien sur 0.0.0.0. PostgreSQL et Valkey restent non publiés.
+# - Configuration nginx correspondante : infra/nginx/ (voir infra/nginx/README.md).
+#
+# Sans cet override (mode A, par défaut), rien ne change : Caddy publie 80/443 et gère le HTTPS.
+services:
+  caddy:
+    profiles: ["caddy"]
+
+  web:
+    ports:
+      - "127.0.0.1:8100:80"
+
+  api:
+    ports:
+      - "127.0.0.1:8101:3000"
+
+  engine:
+    ports:
+      - "127.0.0.1:8102:4000"
