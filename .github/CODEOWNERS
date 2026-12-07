@@ -1,0 +1,6 @@
+# Infrastructure, scripts et CI : relecture par un membre de l'équipe.
+/docker-compose*.yml @Balde-ui @izayid-04 @Bobo5diallo224
+/infra/ @Balde-ui @izayid-04 @Bobo5diallo224
+/scripts/ @Balde-ui @izayid-04 @Bobo5diallo224
+/.github/ @Balde-ui @izayid-04 @Bobo5diallo224
+/apps/*/Dockerfile @Balde-ui @izayid-04 @Bobo5diallo224
