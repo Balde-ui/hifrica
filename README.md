@@ -349,7 +349,7 @@ verifyWebhookSignature(secret, header, rawBody); // tolérance de 300 s par déf
                           (comptes, clés, journal) (webhooks, sessions, événements)
 ```
 
-Tout tourne avec Docker Compose sur un serveur cloud **Systalink Datacloud** (région Madrid). PostgreSQL et Valkey ne sont jamais exposés sur Internet.
+Tout tourne avec Docker Compose sur un VPS OVHcloud situé en France. PostgreSQL et Valkey ne sont jamais exposés sur Internet.
 
 Chaque push sur `main` lance la CI : installation, build, tests, contrôle des licences et de `LICENSES.md`, puis déploiement sur le serveur par SSH. Le fichier `.env` du serveur est créé à la main et n'est jamais commité.
 
