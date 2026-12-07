@@ -105,6 +105,22 @@ describe("limite de débit du moteur", () => {
     assert.equal((await app.inject({ url: CHECKOUT, headers: { ...keyHeader("e"), ...fromIp("203.0.113.7") } })).statusCode, 200);
   });
 
+  it("relais de l'API (même IP de conteneur) : avec X-Forwarded-For, compteurs séparés par utilisateur", async () => {
+    // Toutes les requêtes de la console arrivent depuis le conteneur de l'API ; plafond par IP à 1.
+    const app = await make({ perKey: 100, perIp: 100, ipCeiling: 1 });
+    const fromApi = (c: string, clientIp?: string) =>
+      app
+        .inject({ url: CHECKOUT, remoteAddress: "172.18.0.5", headers: { ...keyHeader(c), ...(clientIp ? fromIp(clientIp) : {}) } })
+        .then((r) => r.statusCode);
+    // engineRelayHeaders (API) envoie l'IP du client : deux utilisateurs, deux plafonds.
+    assert.equal(await fromApi("j", "203.0.113.60"), 200);
+    assert.equal(await fromApi("k", "203.0.113.61"), 200);
+    assert.equal(await fromApi("j", "203.0.113.60"), 429);
+    // Sans l'en-tête (ancien relais), tous les utilisateurs partageraient le plafond du conteneur.
+    assert.equal(await fromApi("l"), 200);
+    assert.equal(await fromApi("m"), 429);
+  });
+
   it("Valkey en panne : les requêtes passent, sans en-têtes de limite trompeurs", async () => {
     // Port fermé, aucune reconnexion, aucune file hors ligne : chaque commande échoue immédiatement.
     const down = new Redis("redis://127.0.0.1:1", { lazyConnect: true, enableOfflineQueue: false, maxRetriesPerRequest: 0, retryStrategy: () => null });

@@ -43,6 +43,19 @@ export interface PlatformOptions {
   simulatorsDir: string;
 }
 
+/**
+ * En-têtes du relais console → moteur. X-Forwarded-For porte l'IP du client déjà résolue par le trustProxy
+ * de l'API (req.ip) : le moteur (trustProxy à un saut, l'API étant ce saut) compte alors la limite de débit
+ * par vraie IP, et non par l'IP du conteneur de l'API. L'en-tête est ÉCRIT ici, jamais recopié depuis la
+ * requête du client : aucune IP ne peut être usurpée par ce chemin.
+ */
+export function engineRelayHeaders(opts: { clientIp: string; key: string; scenario?: string; json: boolean }): Record<string, string> {
+  const headers: Record<string, string> = { authorization: `Bearer ${opts.key}`, "x-forwarded-for": opts.clientIp };
+  if (opts.scenario !== undefined) headers["x-hifrica-scenario"] = opts.scenario;
+  if (opts.json) headers["content-type"] = "application/json";
+  return headers;
+}
+
 const MAX_KEYS_PER_PROJECT = 10;
 const MAX_PROJECTS_PER_USER = 20;
 const SEND_TIMEOUT_MS = 35_000;
@@ -477,14 +490,17 @@ export function registerPlatformRoutes(app: FastifyInstance, opts: PlatformOptio
 
     // Base fixe (moteur interne) + slug validé + chemin validé : aucune redirection possible ailleurs.
     const url = new URL(`${opts.engineUrl.replace(/\/$/, "")}/${simulator}${path}`);
-    const headers: Record<string, string> = { authorization: `Bearer ${key}` };
-    if (typeof scenario === "string") headers["x-hifrica-scenario"] = scenario;
     let payload: string | undefined;
     if (m !== "GET" && m !== "DELETE" && body !== undefined) {
       payload = JSON.stringify(body);
       if (payload.length > 64 * 1024) return fail(reply, 400, "body_too_large", "Corps trop volumineux (64 Ko).");
-      headers["content-type"] = "application/json";
     }
+    const headers = engineRelayHeaders({
+      clientIp: req.ip,
+      key,
+      scenario: typeof scenario === "string" ? scenario : undefined,
+      json: payload !== undefined,
+    });
     const started = Date.now();
     try {
       const res = await fetch(url, { method: m, headers, body: payload, redirect: "manual", signal: AbortSignal.timeout(SEND_TIMEOUT_MS) });
