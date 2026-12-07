@@ -1,0 +1,13 @@
+# Mises à jour des actions GitHub uniquement, une fois par semaine, regroupées en une seule PR.
+# Pas de mises à jour de version npm ici : les mises à jour de sécurité npm sont activées dans les
+# réglages du dépôt (Dependabot security updates).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
