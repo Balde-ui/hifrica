@@ -37,7 +37,13 @@ const OS_NAMES = { darwin: "macOS", linux: "Linux", win32: "Windows" };
 
 const byCodePoint = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const byVersion = (a, b) => a.localeCompare(b, "en", { numeric: true }) || byCodePoint(a, b);
-const cell = (s) => String(s).replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+// Antislashs d'abord, puis « | » : sinon un « \ » déjà présent avant un « | » neutraliserait l'échappement.
+const cell = (s) =>
+  String(s)
+    .replace(/\\/g, "\\\\")
+    .replace(/\|/g, "\\|")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** Normalise le champ "repository" d'un package.json en URL https (ou null). */
 export function repositoryUrl(repository) {

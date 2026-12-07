@@ -11,6 +11,7 @@
     "test": "tsc -p tsconfig.json && node --test dist/*.test.js dist/ai/*.test.js"
   },
   "dependencies": {
+    "@fastify/rate-limit": "^11.3.0",
     "@hifrica/db": "workspace:*",
     "@hifrica/shared": "workspace:*",
     "better-auth": "1.7.22",

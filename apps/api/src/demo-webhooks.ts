@@ -27,6 +27,7 @@ import {
 import { verifyWebhookSignature } from "@hifrica/shared/webhook-signature";
 import type { Redis } from "ioredis";
 import { assertProjectOwner, requireUser, type AuthenticatedUser } from "./auth.js";
+import { demoWebhookLimitsFromEnv, demoWebhookRateLimitHook, limiterValkey, type DemoWebhookLimits } from "./rate-limit.js";
 import { runCommand } from "./valkey.js";
 
 /** Nombre de confirmations gardées par projet. */
@@ -78,6 +79,12 @@ export interface DemoWebhooksOptions {
   assertProjectOwner?: (user: AuthenticatedUser, projectId: string) => Promise<boolean>;
   /** Horloge en secondes (tests de l'expiration de la signature). */
   nowSec?: () => number;
+  /**
+   * Limite de débit de la route publique, par projet puis par IP. Défauts : DEMO_WEBHOOK_RATE_LIMIT_PER_PROJECT
+   * (30 par minute), DEMO_WEBHOOK_RATE_LIMIT_IP_CEILING (300 par minute) et un client Valkey dédié si
+   * VALKEY_URL est définie (null : compteurs en mémoire).
+   */
+  rateLimit?: { limits?: DemoWebhookLimits; redis?: Redis | null };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -301,6 +308,13 @@ export function registerDemoWebhooks(app: FastifyInstance, opts: DemoWebhooksOpt
   // routes. Le parseur global et le gestionnaire de platform.ts (qui changerait un 413 en 500, donc en
   // relance inutile du moteur) ne sont pas touchés.
   void app.register(async (scope) => {
+    // Avant toute lecture du corps ou de la base (route publique, appelée par le moteur) : par projet, et un
+    // plafond par IP plus large, car tous les webhooks de démo arrivent avec l'IP du serveur.
+    const limitRequests = demoWebhookRateLimitHook(scope, {
+      limits: opts.rateLimit?.limits ?? demoWebhookLimitsFromEnv(process.env),
+      redis: opts.rateLimit?.redis !== undefined ? opts.rateLimit.redis : limiterValkey(process.env, scope.log),
+    });
+
     scope.addContentTypeParser("application/json", { parseAs: "string", bodyLimit: DEMO_BODY_LIMIT }, (_req, body, done) => {
       done(null, body);
     });
@@ -318,7 +332,7 @@ export function registerDemoWebhooks(app: FastifyInstance, opts: DemoWebhooksOpt
       return fail(reply, 500, "internal_error", "Erreur interne.");
     });
 
-    scope.post<{ Params: { projectId: string } }>("/api/demo/webhooks/:projectId", async (req, reply) => {
+    scope.post<{ Params: { projectId: string } }>("/api/demo/webhooks/:projectId", { onRequest: limitRequests }, async (req, reply) => {
       const { projectId } = req.params;
       // Contrôles sans accès à la base, du moins coûteux au plus coûteux.
       if (!isUuid(projectId)) return fail(reply, 404, "not_found");
