@@ -40,7 +40,7 @@ export function PrivacyPage() {
         </p>
         <p>
           {/* README, section Architecture */}
-          <strong>Hébergement</strong> : serveur cloud Systalink Datacloud, région de Madrid (Espagne).
+          <strong>Hébergement</strong> : OVHcloud (OVH SAS, 2 rue Kellermann, 59100 Roubaix, France) — serveur situé en France.
         </p>
         <p>
           {/* LICENSE ; README, section Licence */}
