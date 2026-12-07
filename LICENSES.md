@@ -23,7 +23,7 @@ La liste npm est produite par `pnpm licenses list --json --prod` (dépendances d
 
 TypeScript (Apache 2.0), Vite (MIT), @vitejs/plugin-react (MIT), esbuild (MIT), types `@types/*` (MIT). Non embarqués dans les images de production de l'API et du moteur.
 
-## Dépendances npm de production (119 paquets et 3 familles de binaires de plateforme)
+## Dépendances npm de production (123 paquets et 3 familles de binaires de plateforme)
 
 ### Résumé par licence
 
@@ -31,7 +31,7 @@ Une famille de binaires de plateforme compte pour une ligne.
 
 | Licence | Lignes |
 | --- | --- |
-| MIT | 105 |
+| MIT | 109 |
 | Apache-2.0 | 5 |
 | ISC | 5 |
 | BSD-3-Clause | 4 |
@@ -61,9 +61,11 @@ Une famille de binaires de plateforme compte pour une ligne.
 | @fastify/forwarded | 3.1.2 | MIT | <https://github.com/fastify/forwarded> |
 | @fastify/merge-json-schemas | 0.2.2 | MIT | <https://github.com/fastify/merge-json-schemas> |
 | @fastify/proxy-addr | 5.1.2 | MIT | <https://github.com/fastify/proxy-addr> |
+| @fastify/rate-limit | 11.3.0 | MIT | <https://github.com/fastify/fastify-rate-limit> |
 | @fontsource-variable/inter | 5.1.1 | OFL-1.1 | <https://github.com/fontsource/font-files/tree/HEAD/fonts/variable/inter> |
 | @fontsource-variable/sora | 5.1.1 | OFL-1.1 | <https://github.com/fontsource/font-files/tree/HEAD/fonts/variable/sora> |
 | @ioredis/commands | 2.0.0 | MIT | <https://github.com/ioredis/commands> |
+| @lukeed/ms | 2.0.2 | MIT | <https://github.com/lukeed/ms> |
 | @noble/ciphers | 2.4.0 | MIT | <https://github.com/paulmillr/noble-ciphers> |
 | @noble/hashes | 2.4.0 | MIT | <https://github.com/paulmillr/noble-hashes> |
 | @pinojs/redact | 0.4.0 | MIT | <https://github.com/pinojs/redact> |
@@ -96,10 +98,12 @@ Une famille de binaires de plateforme compte pour une ligne.
 | fast-querystring | 1.1.2 | MIT | <https://github.com/anonrig/fast-querystring> |
 | fast-uri | 3.1.9, 4.2.3 | BSD-3-Clause | <https://github.com/fastify/fast-uri> |
 | fastify | 5.12.8 | MIT | <https://github.com/fastify/fastify> |
+| fastify-plugin | 6.0.1 | MIT | <https://github.com/fastify/fastify-plugin> |
 | fastq | 1.20.3 | ISC | <https://github.com/mcollina/fastq> |
 | find-my-way | 9.10.0 | MIT | <https://github.com/delvedor/find-my-way> |
 | get-tsconfig | 4.14.3 | MIT | <https://github.com/privatenumber/get-tsconfig> |
 | ioredis | 6.0.0 | MIT | <https://github.com/redis/ioredis> |
+| ip-address | 10.7.7 | MIT | <https://github.com/beaugunderson/ip-address> |
 | ipaddr.js | 2.5.0 | MIT | <https://github.com/whitequark/ipaddr.js> |
 | jose | 6.2.17 | MIT | <https://github.com/panva/jose> |
 | json-schema-ref-resolver | 3.0.1 | MIT | <https://github.com/fastify/json-schema-ref-resolver> |

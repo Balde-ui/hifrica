@@ -8,6 +8,7 @@ import { createCatalog, isEngineUnavailable, isInvalidTestKey, type CatalogOptio
 import type { HifricaRequestContext } from "./context.js";
 import { registerConfirmations } from "./confirmations.js";
 import { publishEvent } from "./events.js";
+import { registerRateLimit, type RateLimitOptions } from "./rate-limit.js";
 import { registerRequestLogging } from "./logs.js";
 import { startPaymentSession } from "./phone-session.js";
 import { buildResponse, findEndpoint, paymentPendingEvent, smsReceivedEvent } from "./response.js";
@@ -27,11 +28,22 @@ export interface BuildAppOptions {
   logger?: FastifyServerOptions["logger"];
   /** Accès aux simulateurs publiés (base, horloge du cache) ; remplaçable dans les tests. */
   catalog?: Pick<CatalogOptions, "getDb" | "fetchPublished" | "now">;
+  /** Limite de débit (valeurs, client Valkey) ; par défaut lue dans l'environnement. */
+  rateLimit?: RateLimitOptions;
 }
 
 /** Construit le moteur sans l'écouter : utilisé par index.ts et par les tests. */
-export function buildApp({ simulators: given, env = process.env, logger = true, catalog: catalogOptions }: BuildAppOptions = {}): FastifyInstance {
-  const app = Fastify({ logger, bodyLimit: 64 * 1024, genReqId: () => randomUUID() });
+export function buildApp({
+  simulators: given,
+  env = process.env,
+  logger = true,
+  catalog: catalogOptions,
+  rateLimit,
+}: BuildAppOptions = {}): FastifyInstance {
+  // trustProxy : un seul saut de confiance (Caddy ou nginx), comme l'API ; req.ip est alors l'IP du client
+  // lue dans X-Forwarded-For. Nécessaire à la limite de débit par IP : sans lui, tous les clients
+  // partageraient l'IP du proxy.
+  const app = Fastify({ logger, bodyLimit: 64 * 1024, genReqId: () => randomUUID(), trustProxy: (_address, hop) => hop === 0 });
   const appUrl = appPublicUrl(env);
 
   app.addHook("onSend", async (request, reply, payload) => {
@@ -45,6 +57,8 @@ export function buildApp({ simulators: given, env = process.env, logger = true, 
   registerValkey(app, env);
   // File BullMQ et Worker des webhooks, fermés avec Fastify (onClose).
   registerWebhooks(app, env);
+  // Limite de débit des routes de simulateur (HTTP et USSD), compteurs dans Valkey.
+  registerRateLimit(app, env, rateLimit);
 
   const simulators = given ?? loadSimulators(env.SIMULATORS_DIR ?? "/simulators", (m) => app.log.info(m));
   // Fichiers de simulators/ d'abord, puis simulateurs publiés depuis l'éditeur (catalog.ts, avec cache).

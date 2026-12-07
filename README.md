@@ -436,6 +436,16 @@ Le moteur seul, sans base, utilise deux bouchons à la place de l'URL et du secr
 - **Secrets de webhook** : un par projet, chiffré en AES-256-GCM. Les clés de chiffrement restent hors de la base (`WEBHOOK_SECRET_KEYS`).
 - **Protection SSRF des webhooks** : `http` et `https` seulement. Les adresses privées ou réservées (IPv4 et IPv6) sont refusées au moment de la connexion, ce qui protège aussi d'un changement d'adresse DNS. Aucune redirection n'est suivie, et chaque tentative dure 5 s au plus.
 - **Simulateurs publiés** : aucune lecture en base sans clé de test bien formée ; un simulateur jamais publié, retiré du catalogue ou dont le YAML ne passe plus le schéma n'est jamais exécuté.
+- **Limite de débit** : compteurs par minute dans Valkey, qui survivent aux redémarrages. Si Valkey ne répond pas, les requêtes passent. Au-delà de la limite, la réponse est un `429` JSON avec l'en-tête `Retry-After`.
+
+  | Route | Compteur | Défaut par minute | Variable |
+  | --- | --- | --- | --- |
+  | Simulateurs (HTTP et USSD), avec une clé `sk_test_` bien formée | par clé | 120 | `ENGINE_RATE_LIMIT_PER_KEY` |
+  | Simulateurs, sans clé ou avec une clé mal formée | par IP | 60 | `ENGINE_RATE_LIMIT_PER_IP` |
+  | Simulateurs, toutes clés confondues | par IP | 600 | `ENGINE_RATE_LIMIT_IP_CEILING` |
+  | Récepteur de la boutique de démo (`POST /api/demo/webhooks/:projectId`) | par IP | 30 | `DEMO_WEBHOOK_RATE_LIMIT_PER_IP` |
+
+  L'IP est celle du client, lue dans `X-Forwarded-For` derrière l'unique proxy (Caddy ou nginx). En IPv6, le compteur porte sur le bloc /64. Les sessions USSD gardent en plus leur limite de 60 requêtes par minute et par projet.
 - **Journal des requêtes** : métadonnées seulement. Ni corps, ni en-tête `Authorization`, ni query ne sont enregistrés.
 - **Assistant IA** : réservé aux comptes connectés, désactivé par défaut (`AI_GENERATION_ENABLED`). Limité à 20 générations par jour et par compte (`AI_USER_DAILY_LIMIT`), 10 par heure et par client (adresse IPv4, ou bloc /64 en IPv6), avec un plafond global par jour (`AI_DAILY_LIMIT`, 100 par défaut). Les emails, numéros, clés, IBAN, numéros de carte et codes sont masqués avant l'envoi au fournisseur. Ce masquage est partiel : ses limites sont listées dans [`AI_USAGE.md`](AI_USAGE.md).
 
