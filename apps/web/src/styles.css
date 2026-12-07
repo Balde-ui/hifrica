@@ -708,6 +708,7 @@ kbd { background: var(--surface-3); border: 1px solid var(--border-strong); bord
 .pf-contact { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; line-height: 20px; }
 .pf-contact:hover { color: var(--text); text-decoration: none; }
 .pf-copy { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+.pf-copy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .pf-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 0; }
 .pf-cols h3 { margin: 0 0 12px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 20px; }
 .pf-cols a { display: flex; align-items: center; gap: 8px; width: fit-content; margin-bottom: 12px; color: var(--muted); font-size: 14px; line-height: 20px; }
