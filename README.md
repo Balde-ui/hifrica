@@ -425,12 +425,20 @@ Le moteur seul, sans base, utilise deux bouchons à la place de l'URL et du secr
 
 ---
 
-## Conformité CADEV 2026
+## Licence
 
-- **Code** : tous droits réservés, voir [`LICENSE`](LICENSE). Le dépôt est public uniquement pour l'évaluation.
+Hifrica a été présenté au concours CADEV 2026. Une fois le concours terminé, l'équipe a décidé d'un commun accord de passer le code en open source.
+
+- **Code** : sous licence **MIT**, voir [`LICENSE`](LICENSE).
 - **Simulateurs publiés** : sous licence **CC BY 4.0**, pour qu'ils puissent être partagés et forkés.
 - **Composants tiers** : listés avec leur licence et leur dépôt dans [`LICENSES.md`](LICENSES.md), généré par `pnpm licenses:md`. La CI bloque toute licence à réciprocité (GPL, AGPL, LGPL) et tout `LICENSES.md` qui n'est plus à jour.
-- **Usage de l'IA** : outils utilisés pour développer le projet et LLM intégrés au produit, dans [`AI_USAGE.md`](AI_USAGE.md).
+- **Usage de l'IA** : outils utilisés pour développer le projet et LLM intégrés au produit, dans [`AI_USAGE.md`](AI_USAGE.md), déclaration faite pour le concours.
+
+---
+
+## Contribuer
+
+Les contributions sont les bienvenues : code, correction ou nouveau simulateur YAML. Lisez d'abord [`CONTRIBUTING.md`](CONTRIBUTING.md) (lancer le projet, branches et pull requests, vérifications, règles). Pour signaler une faille de sécurité, suivez [`SECURITY.md`](SECURITY.md), jamais une issue publique.
 
 ---
 

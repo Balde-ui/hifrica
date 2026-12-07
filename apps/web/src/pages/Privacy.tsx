@@ -43,12 +43,12 @@ export function PrivacyPage() {
           <strong>Hébergement</strong> : serveur cloud Systalink Datacloud, région de Madrid (Espagne).
         </p>
         <p>
-          {/* LICENSE ; README, Conformité CADEV 2026 */}
-          <strong>Propriété</strong> : le code de Hifrica est protégé, tous droits réservés (
+          {/* LICENSE ; README, section Licence */}
+          <strong>Propriété</strong> : le code de Hifrica est open source, sous{" "}
           <a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
-            licence du code
+            licence MIT
           </a>
-          ). Les simulateurs publiés par les utilisateurs sont partagés sous licence CC BY 4.0.
+          . Les simulateurs publiés par les utilisateurs sont partagés sous licence CC BY 4.0.
         </p>
       </Section>
 

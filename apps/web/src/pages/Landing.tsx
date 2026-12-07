@@ -183,7 +183,7 @@ function SiteNav() {
   );
 }
 
-/** Dépôt public du projet (évaluation CADEV) et son README, seules sources de documentation existantes. */
+/** Dépôt public du projet (code open source sous licence MIT) et son README, seules sources de documentation existantes. */
 const REPO = "https://github.com/Balde-ui/hifrica";
 const README = `${REPO}/blob/main/README.md`;
 
@@ -425,7 +425,12 @@ export function Landing() {
             <a href={README} className="pf-contact" target="_blank" rel="noreferrer">
               <Icon name="book" size={15} /> Documentation du projet
             </a>
-            <p className="pf-copy">© 2026 Équipe Hifrica. Tous droits réservés.</p>
+            <p className="pf-copy">
+              © 2026 Équipe Hifrica ·{" "}
+              <a href={REPO} target="_blank" rel="noreferrer">
+                Code open source sous licence MIT
+              </a>
+            </p>
           </div>
           <div className="pf-cols">
             <div>
