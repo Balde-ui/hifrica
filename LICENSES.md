@@ -91,7 +91,7 @@ Une famille de binaires de plateforme compte pour une ligne.
 | detect-libc | 2.1.2 | Apache-2.0 | <https://github.com/lovell/detect-libc> |
 | drizzle-kit | 0.31.11 | MIT | <https://github.com/drizzle-team/drizzle-orm> |
 | drizzle-orm | 0.45.4 | Apache-2.0 | <https://github.com/drizzle-team/drizzle-orm> |
-| esbuild | 0.18.20, 0.25.12, 0.28.2 | MIT | <https://github.com/evanw/esbuild> |
+| esbuild | 0.25.12, 0.28.2 | MIT | <https://github.com/evanw/esbuild> |
 | fast-decode-uri-component | 1.0.1 | MIT | <https://github.com/delvedor/fast-decode-uri-component> |
 | fast-deep-equal | 3.1.3 | MIT | <https://github.com/epoberezkin/fast-deep-equal> |
 | fast-json-stringify | 7.3.5 | MIT | <https://github.com/fastify/fast-json-stringify> |
