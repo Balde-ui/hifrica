@@ -33,10 +33,11 @@ jobs:
     runs-on: ubuntu-latest
     concurrency: production
     steps:
-      - name: Déployer sur le serveur Datacloud
+      - name: Déployer sur le serveur
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.SSH_HOST }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
